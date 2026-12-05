@@ -15,6 +15,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -34,8 +35,11 @@ class MainActivity : ComponentActivity() {
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
 
+    // Pemilih foto dan dokumen
     private val picker =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
 
             val data = result.data
 
@@ -61,8 +65,11 @@ class MainActivity : ComponentActivity() {
             uploadCallback = null
         }
 
+    // Permintaan izin lokasi GPS
     private val locationRequest =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { grants ->
 
             val allowed =
                 grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
@@ -76,17 +83,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
+        // Splash screen Android
         installSplashScreen()
 
         super.onCreate(savedInstanceState)
 
-        // Pengaturan status bar dan navigation bar
+        // Pengaturan area status bar dan navigation bar
         WindowCompat.setDecorFitsSystemWindows(window, true)
 
         window.statusBarColor = Color.WHITE
         window.navigationBarColor = Color.WHITE
 
-        WindowInsetsControllerCompat(window, window.decorView).apply {
+        WindowInsetsControllerCompat(
+            window,
+            window.decorView
+        ).apply {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
         }
@@ -95,12 +106,6 @@ class MainActivity : ComponentActivity() {
         web = WebView(this)
 
         web.setBackgroundColor(Color.WHITE)
-
-        // Memberikan ruang tambahan pada bagian atas halaman
-        val topSpace = (12 * resources.displayMetrics.density).toInt()
-
-        web.setPadding(0, topSpace, 0, 0)
-        web.clipToPadding = false
 
         setContentView(web)
 
@@ -112,6 +117,7 @@ class MainActivity : ComponentActivity() {
 
         // Pengaturan WebView
         web.settings.apply {
+
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
@@ -126,7 +132,7 @@ class MainActivity : ComponentActivity() {
             setGeolocationEnabled(true)
         }
 
-        // Navigasi website
+        // Navigasi website BELGO
         web.webViewClient = object : WebViewClient() {
 
             override fun shouldOverrideUrlLoading(
@@ -154,7 +160,9 @@ class MainActivity : ComponentActivity() {
                 uploadCallback = callback
 
                 val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+
                     addCategory(Intent.CATEGORY_OPENABLE)
+
                     type = "*/*"
 
                     putExtra(
@@ -162,11 +170,17 @@ class MainActivity : ComponentActivity() {
                         arrayOf("image/*", "application/pdf")
                     )
 
-                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    putExtra(
+                        Intent.EXTRA_ALLOW_MULTIPLE,
+                        true
+                    )
                 }
 
                 picker.launch(
-                    Intent.createChooser(intent, "Pilih foto atau dokumen")
+                    Intent.createChooser(
+                        intent,
+                        "Pilih foto atau dokumen"
+                    )
                 )
 
                 return true
@@ -216,34 +230,60 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // Tombol kembali Android
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+
+                override fun handleOnBackPressed() {
+
+                    if (::web.isInitialized && web.canGoBack()) {
+                        web.goBack()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        )
+
         // Memulihkan halaman atau membuka website
         if (savedInstanceState != null) {
-            web.restoreState(savedInstanceState)
+
+            val restored = web.restoreState(savedInstanceState)
+
+            if (restored == null) {
+                web.loadUrl(START_URL)
+            }
+
         } else {
+
             web.loadUrl(START_URL)
         }
     }
 
+    // Menyimpan kondisi halaman saat aplikasi berpindah
     override fun onSaveInstanceState(outState: Bundle) {
-        web.saveState(outState)
+
+        if (::web.isInitialized) {
+            web.saveState(outState)
+        }
+
         super.onSaveInstanceState(outState)
     }
 
-    @Deprecated("Deprecated in Android API")
-    override fun onBackPressed() {
-
-        if (::web.isInitialized && web.canGoBack()) {
-            web.goBack()
-        } else {
-            super.onBackPressed()
-        }
-    }
-
+    // Membersihkan WebView
     override fun onDestroy() {
 
         uploadCallback?.onReceiveValue(null)
+        uploadCallback = null
+
+        geoCallback?.invoke(geoOrigin, false, false)
+        geoCallback = null
+        geoOrigin = null
 
         if (::web.isInitialized) {
+            web.stopLoading()
             web.destroy()
         }
 
