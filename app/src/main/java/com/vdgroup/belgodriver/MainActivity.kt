@@ -34,7 +34,6 @@ class MainActivity : ComponentActivity() {
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
 
-    // Pemilih file untuk upload foto dan dokumen
     private val picker =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
 
@@ -62,7 +61,6 @@ class MainActivity : ComponentActivity() {
             uploadCallback = null
         }
 
-    // Permintaan izin lokasi GPS
     private val locationRequest =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
 
@@ -78,7 +76,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        // Menampilkan splash screen sebelum aplikasi dibuka
         installSplashScreen()
 
         super.onCreate(savedInstanceState)
@@ -96,7 +93,14 @@ class MainActivity : ComponentActivity() {
 
         // Membuat WebView
         web = WebView(this)
+
         web.setBackgroundColor(Color.WHITE)
+
+        // Memberikan ruang tambahan pada bagian atas halaman
+        val topSpace = (12 * resources.displayMetrics.density).toInt()
+
+        web.setPadding(0, topSpace, 0, 0)
+        web.clipToPadding = false
 
         setContentView(web)
 
@@ -122,7 +126,7 @@ class MainActivity : ComponentActivity() {
             setGeolocationEnabled(true)
         }
 
-        // Navigasi halaman website BELGO
+        // Navigasi website
         web.webViewClient = object : WebViewClient() {
 
             override fun shouldOverrideUrlLoading(
@@ -137,10 +141,9 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Pengaturan upload file dan GPS dari website
+        // Upload dokumen dan akses GPS
         web.webChromeClient = object : WebChromeClient() {
 
-            // Upload foto dan dokumen
             override fun onShowFileChooser(
                 view: WebView?,
                 callback: ValueCallback<Array<Uri>>?,
@@ -152,7 +155,6 @@ class MainActivity : ComponentActivity() {
 
                 val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
-
                     type = "*/*"
 
                     putExtra(
@@ -160,29 +162,25 @@ class MainActivity : ComponentActivity() {
                         arrayOf("image/*", "application/pdf")
                     )
 
-                    putExtra(
-                        Intent.EXTRA_ALLOW_MULTIPLE,
-                        true
-                    )
+                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                 }
 
                 picker.launch(
-                    Intent.createChooser(
-                        intent,
-                        "Pilih foto atau dokumen"
-                    )
+                    Intent.createChooser(intent, "Pilih foto atau dokumen")
                 )
 
                 return true
             }
 
-            // Permintaan akses lokasi dari website
             override fun onGeolocationPermissionsShowPrompt(
                 origin: String?,
                 callback: GeolocationPermissions.Callback?
             ) {
 
-                if (origin == null || Uri.parse(origin).host != BELGO_HOST) {
+                if (
+                    origin == null ||
+                    Uri.parse(origin).host != BELGO_HOST
+                ) {
                     callback?.invoke(origin, false, false)
                     return
                 }
@@ -218,7 +216,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Memulihkan halaman sebelumnya atau membuka BELGO
+        // Memulihkan halaman atau membuka website
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState)
         } else {
@@ -226,13 +224,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Menyimpan kondisi halaman WebView
     override fun onSaveInstanceState(outState: Bundle) {
         web.saveState(outState)
         super.onSaveInstanceState(outState)
     }
 
-    // Tombol kembali Android
     @Deprecated("Deprecated in Android API")
     override fun onBackPressed() {
 
@@ -243,18 +239,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Membersihkan WebView ketika aplikasi ditutup
     override fun onDestroy() {
 
         uploadCallback?.onReceiveValue(null)
-        uploadCallback = null
-
-        geoCallback?.invoke(geoOrigin, false, false)
-        geoCallback = null
-        geoOrigin = null
 
         if (::web.isInitialized) {
-            web.stopLoading()
             web.destroy()
         }
 
