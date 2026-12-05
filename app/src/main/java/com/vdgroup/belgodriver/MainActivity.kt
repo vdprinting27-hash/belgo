@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
 
         // Let the WebView receive system-bar insets so the website header/footer
         // are not hidden behind Android's status and navigation bars.
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
         WindowInsetsControllerCompat(window, window.decorView).apply {
