@@ -1,4 +1,6 @@
+
+<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/belgo_navy" />
-    <foreground android:drawable="@drawable/belgo_icon_foreground" />
+    <foreground android:drawable="@drawable/belgo_icon_foreground_inset" />
 </adaptive-icon>
