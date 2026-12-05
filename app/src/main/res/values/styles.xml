@@ -2,37 +2,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Tema utama aplikasi -->
+    <!-- TEMA UTAMA APLIKASI -->
     <style name="Theme.BELGO" parent="android:style/Theme.Material.Light.NoActionBar">
 
         <item name="android:fontFamily">sans</item>
 
+        <!-- Status bar -->
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">#FFFFFF</item>
 
+        <!-- Navigation bar -->
         <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowLightNavigationBar">true</item>
 
+        <!-- Tampilan aplikasi -->
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
-
         <item name="android:colorAccent">#D71936</item>
         <item name="android:windowBackground">#FFFFFF</item>
 
     </style>
 
-    <!-- Tema splash screen -->
+    <!-- TEMA SPLASH SCREEN -->
     <style name="Theme.BELGO.Splash" parent="Theme.SplashScreen">
 
         <item name="windowSplashScreenBackground">#0D1B3D</item>
 
-        <item name="windowSplashScreenAnimatedIcon">
-            @drawable/belgo_splash_icon_inset
-        </item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/belgo_splash_icon_inset</item>
 
-        <item name="postSplashScreenTheme">
-            @style/Theme.BELGO
-        </item>
+        <item name="postSplashScreenTheme">@style/Theme.BELGO</item>
 
     </style>
 
