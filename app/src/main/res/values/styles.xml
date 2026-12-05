@@ -1,5 +1,4 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
     <!-- TEMA UTAMA APLIKASI -->
@@ -7,17 +6,15 @@
 
         <item name="android:fontFamily">sans</item>
 
-        <!-- Status bar -->
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">#FFFFFF</item>
 
-        <!-- Navigation bar -->
         <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowLightNavigationBar">true</item>
 
-        <!-- Tampilan aplikasi -->
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
+
         <item name="android:colorAccent">#D71936</item>
         <item name="android:windowBackground">#FFFFFF</item>
 
