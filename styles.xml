@@ -1,7 +1,0 @@
-<resources>
-    <style name="Theme.BELGO.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/belgo_navy</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/belgo_splash_icon</item>
-        <item name="postSplashScreenTheme">@style/Theme.BELGO</item>
-    </style>
-</resources>
