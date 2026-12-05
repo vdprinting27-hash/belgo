@@ -1,5 +1,4 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -11,12 +10,11 @@
         android:label="BELGO"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/Theme.BELGO"
+        android:theme="@style/Theme.BELGO.Splash"
         android:usesCleartextTraffic="false">
 
         <activity
             android:name=".MainActivity"
-            android:theme="@style/Theme.BELGO.Splash"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true">
 
@@ -26,7 +24,6 @@
             </intent-filter>
 
         </activity>
-
     </application>
 
 </manifest>
