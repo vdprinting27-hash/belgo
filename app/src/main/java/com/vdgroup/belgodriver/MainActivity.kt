@@ -2,6 +2,7 @@ package com.vdgroup.belgodriver
 
 import android.Manifest
 import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -12,7 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import android.webkit.WebView
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     companion object {
         // Konfirmasi URL login driver sebelum build produksi.
         private const val START_URL = "https://belgo.id/"
