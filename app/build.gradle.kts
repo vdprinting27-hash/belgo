@@ -12,8 +12,26 @@ android {
         applicationId = "com.vdgroup.belgodriver"
         minSdk = 23
         targetSdk = 35
-        versionCode = 3
+        versionCode = 4
         versionName = "1.1.1"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file(
+                System.getenv("BELGO_KEYSTORE_PATH") ?: "belgo-release.jks"
+            )
+            storePassword = System.getenv("BELGO_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("BELGO_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("BELGO_KEY_PASSWORD") ?: ""
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
     }
 
     compileOptions {
