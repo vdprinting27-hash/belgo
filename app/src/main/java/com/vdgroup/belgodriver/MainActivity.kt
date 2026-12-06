@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.ValueCallback
@@ -14,18 +15,21 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
 
     companion object {
-        private const val START_URL = "https://belgo.id/"
+        private const val START_URL = "https://belgo.id/login.php"
         private const val BELGO_HOST = "belgo.id"
     }
 
@@ -48,8 +52,8 @@ class MainActivity : ComponentActivity() {
             } else {
                 when {
                     data?.clipData != null -> {
-                        Array(data.clipData!!.itemCount) { i ->
-                            data.clipData!!.getItemAt(i).uri
+                        Array(data.clipData!!.itemCount) { index ->
+                            data.clipData!!.getItemAt(index).uri
                         }
                     }
 
@@ -65,7 +69,7 @@ class MainActivity : ComponentActivity() {
             uploadCallback = null
         }
 
-    // Permintaan izin lokasi GPS
+    // Permintaan izin lokasi
     private val locationRequest =
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
@@ -83,16 +87,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        // Splash screen Android
+        // Splash screen
         installSplashScreen()
 
         super.onCreate(savedInstanceState)
 
-        // Pengaturan area status bar dan navigation bar
-        WindowCompat.setDecorFitsSystemWindows(window, true)
+        // Edge-to-edge: Android akan memberikan ukuran area aman
+        // sesuai status bar, notch, kamera, dan navigation bar HP.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
-        window.statusBarColor = Color.WHITE
-        window.navigationBarColor = Color.WHITE
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
 
         WindowInsetsControllerCompat(
             window,
@@ -102,14 +107,47 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = true
         }
 
+        // Wadah utama aplikasi
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.WHITE)
+        }
+
         // Membuat WebView
-        web = WebView(this)
+        web = WebView(this).apply {
+            setBackgroundColor(Color.WHITE)
+        }
 
-        web.setBackgroundColor(Color.WHITE)
+        root.addView(
+            web,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
 
-        setContentView(web)
+        // Penyesuaian otomatis area aman untuk semua ukuran layar.
+        // Tidak menggunakan ukuran HP tertentu atau padding tetap.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
 
-        // Pengaturan cookie dan sesi login
+            val safeArea = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                WindowInsetsCompat.Type.displayCutout()
+            )
+
+            view.setPadding(
+                safeArea.left,
+                safeArea.top,
+                safeArea.right,
+                safeArea.bottom
+            )
+
+            insets
+        }
+
+        setContentView(root)
+        ViewCompat.requestApplyInsets(root)
+
+        // Cookie dan sesi login
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
             setAcceptThirdPartyCookies(web, true)
@@ -117,7 +155,6 @@ class MainActivity : ComponentActivity() {
 
         // Pengaturan WebView
         web.settings.apply {
-
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
@@ -142,12 +179,14 @@ class MainActivity : ComponentActivity() {
 
                 val host = request?.url?.host ?: return false
 
+                // Tetap di dalam aplikasi untuk domain BELGO.
+                // Domain eksternal tidak dibuka di WebView.
                 return host != BELGO_HOST &&
                        host != "www.$BELGO_HOST"
             }
         }
 
-        // Upload dokumen dan akses GPS
+        // Upload file dan akses GPS
         web.webChromeClient = object : WebChromeClient() {
 
             override fun onShowFileChooser(
@@ -160,9 +199,7 @@ class MainActivity : ComponentActivity() {
                 uploadCallback = callback
 
                 val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-
                     addCategory(Intent.CATEGORY_OPENABLE)
-
                     type = "*/*"
 
                     putExtra(
@@ -191,9 +228,11 @@ class MainActivity : ComponentActivity() {
                 callback: GeolocationPermissions.Callback?
             ) {
 
+                val host = origin?.let { Uri.parse(it).host }
+
                 if (
-                    origin == null ||
-                    Uri.parse(origin).host != BELGO_HOST
+                    host != BELGO_HOST &&
+                    host != "www.$BELGO_HOST"
                 ) {
                     callback?.invoke(origin, false, false)
                     return
@@ -247,22 +286,19 @@ class MainActivity : ComponentActivity() {
             }
         )
 
-        // Memulihkan halaman atau membuka website
+        // Memulihkan halaman atau membuka halaman login
         if (savedInstanceState != null) {
-
             val restored = web.restoreState(savedInstanceState)
 
             if (restored == null) {
                 web.loadUrl(START_URL)
             }
-
         } else {
-
             web.loadUrl(START_URL)
         }
     }
 
-    // Menyimpan kondisi halaman saat aplikasi berpindah
+    // Simpan riwayat halaman WebView
     override fun onSaveInstanceState(outState: Bundle) {
 
         if (::web.isInitialized) {
@@ -272,7 +308,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    // Membersihkan WebView
+    // Bersihkan resource
     override fun onDestroy() {
 
         uploadCallback?.onReceiveValue(null)
